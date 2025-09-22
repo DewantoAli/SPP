@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>Aplikasi Siswa & Pembayaran SPP</title>
+  <style>
+    body{font-family:Arial;margin:20px;max-width:900px}
+    form{border:1px solid #ddd;padding:12px;margin-bottom:18px;border-radius:6px}
+    label{display:block;margin-top:8px}
+    input,textarea{width:100%;padding:6px;margin-top:4px;border-radius:4px;border:1px solid #ccc}
+    button{margin-top:10px;padding:8px 12px;border-radius:6px;border:0;background:#0b74de;color:#fff;cursor:pointer}
+    .success{color:green}
+    .error{color:red}
+  </style>
+</head>
+<body>
+  <h1>Aplikasi Input & Edit/Hapus Siswa</h1>
+
+  <form id="form-student">
+    <h3>Tambah / Simpan Siswa</h3>
+    <label>ID Siswa (kosongkan untuk tambah baru)</label>
+    <input type="text" name="id_siswa" />
+    <label>NIS</label>
+    <input type="text" name="nis" required />
+    <label>Nama</label>
+    <input type="text" name="nama" required />
+    <label>Kelas</label>
+    <input type="text" name="kelas" />
+    <label>Alamat</label>
+    <input type="text" name="alamat" />
+    <label>Telepon</label>
+    <input type="text" name="telepon" />
+    <button type="submit">Simpan / Update Siswa</button>
+    <div id="msg-student"></div>
+  </form>
+
+  <form id="form-delete">
+    <h3>Hapus Siswa</h3>
+    <label>ID Siswa</label>
+    <input type="text" name="id_siswa" required />
+    <button type="submit">Hapus Siswa</button>
+    <div id="msg-delete"></div>
+  </form>
+
+
+
+<script>
+    var API_URL = 'https://script.google.com/macros/s/AKfycbyaQeWTfEv_F7_i2OmcTsOizJ-cZDJ13a3FkS0tnvgoXLOu3QbnlDHvPFier8V9KCbr/exec';
+
+    function postData(payload){
+      return fetch(API_URL,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(payload)
+      }).then(r=>r.json());
+    }
+
+    document.getElementById('form-student').addEventListener('submit', function(ev){
+      ev.preventDefault();
+      var f=ev.target;
+      var action = f.id_siswa.value.trim()? 'update_student':'save_student';
+      var payload={
+        action:action,
+        id_siswa:f.id_siswa.value.trim(),
+        nis:f.nis.value.trim(),
+        nama:f.nama.value.trim(),
+        kelas:f.kelas.value.trim(),
+        alamat:f.alamat.value.trim(),
+        telepon:f.telepon.value.trim()
+      };
+      var msg=document.getElementById('msg-student');
+      msg.textContent='Mengirim...';
+      postData(payload).then(res=>{
+        msg.innerHTML=res.status==='success'? '<span class="success">'+res.message+'</span>' : '<span class="error">'+res.message+'</span>';
+      }).catch(err=>{msg.innerHTML='<span class="error">'+err+'</span>';});
+    });
+
+    document.getElementById('form-delete').addEventListener('submit', function(ev){
+      ev.preventDefault();
+      var f=ev.target;
+      var payload={action:'delete_student', id_siswa:f.id_siswa.value.trim()};
+      var msg=document.getElementById('msg-delete');
+      msg.textContent='Mengirim...';
+      postData(payload).then(res=>{
+        msg.innerHTML=res.status==='success'? '<span class="success">'+res.message+'</span>' : '<span class="error">'+res.message+'</span>';
+      }).catch(err=>{msg.innerHTML='<span class="error">'+err+'</span>';});
+    });
+  </script>
+</body>
+</html>
+
+
+
+<hr />
+<h4>Fitur yang bisa dikembangkan selanjutnya</h4>
+<ul>
+<li>Form edit / hapus data siswa dengan mekanisme update (cek berdasarkan id_siswa atau NIS).</li>
+<li>Pencarian siswa (AJAX) dan autofill pada form pembayaran.</li>
+<li>Validasi duplikat pembayaran per periode (cek di Apps Script sebelum append).</li>
+<li>Autentikasi Google Sign-In untuk membatasi akses menulis.</li>
+<li>Tampilan dashboard: ringkasan total pembayaran per bulan, outstanding SPP, dsb.</li>
+</ul>
+
+
+</body>
+</html>
